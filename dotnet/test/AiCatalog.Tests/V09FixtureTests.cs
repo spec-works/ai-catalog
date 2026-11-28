@@ -92,7 +92,7 @@ public sealed class V09FixtureTests
         var serialized = AiCatalogSerializer.Serialize(first);
         var second = AiCatalogParser.Parse(serialized);
 
-        Assert.Equal(first.SpecVersion, second.SpecVersion);
+        Assert.Equal("1.0", second.SpecVersion);
         Assert.Equal(first.Entries.Count, second.Entries.Count);
         for (var i = 0; i < first.Entries.Count; i++)
         {

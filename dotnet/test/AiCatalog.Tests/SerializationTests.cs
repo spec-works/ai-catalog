@@ -29,7 +29,7 @@ public class SerializationTests
         var catalog2 = AiCatalogParser.Parse(serialized);
 
         // Compare structural equivalence
-        Assert.Equal(catalog1.SpecVersion, catalog2.SpecVersion);
+        Assert.Equal("1.0", catalog2.SpecVersion);
         Assert.Equal(catalog1.Entries.Count, catalog2.Entries.Count);
 
         // Verify host round-trips
@@ -108,6 +108,8 @@ public class SerializationTests
         var root = doc.RootElement;
 
         Assert.True(root.TryGetProperty("specVersion", out _));
+        Assert.Equal("1.0", root.GetProperty("specVersion").GetString());
+        Assert.Equal("0.9", catalog.SpecVersion); // Serialization must not mutate the input model.
         Assert.True(root.TryGetProperty("entries", out _));
         Assert.False(root.TryGetProperty("host", out _));
         Assert.False(root.TryGetProperty("metadata", out _));
@@ -156,7 +158,24 @@ public class SerializationTests
         stream.Position = 0;
         var reparsed = AiCatalogParser.Parse(stream);
 
-        Assert.Equal("0.9", reparsed.SpecVersion);
+        Assert.Equal("1.0", reparsed.SpecVersion);
         Assert.Single(reparsed.Entries);
+    }
+
+    [Theory]
+    [InlineData("0.9")]
+    [InlineData("1.0")]
+    public void Serialize_AlwaysEmitsVersionOnePointZero(string inputSpecVersion)
+    {
+        var catalog = new Models.AiCatalog
+        {
+            SpecVersion = inputSpecVersion,
+            Entries = []
+        };
+
+        using var document = JsonDocument.Parse(AiCatalogSerializer.Serialize(catalog));
+
+        Assert.Equal("1.0", document.RootElement.GetProperty("specVersion").GetString());
+        Assert.Equal(inputSpecVersion, catalog.SpecVersion);
     }
 }

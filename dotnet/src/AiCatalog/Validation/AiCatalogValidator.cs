@@ -114,9 +114,9 @@ public static partial class AiCatalogValidator
                 errors.Add(new(DiagnosticSeverity.Error,
                     $"specVersion major and minor components must be non-negative integers, found '{catalog.SpecVersion}'",
                     "specVersion"));
-            else if (major > AiCatalogParser.SupportedMajorVersion)
+            else if (catalog.SpecVersion is not ("0.9" or "1.0"))
                 errors.Add(new(DiagnosticSeverity.Error,
-                    $"specVersion '{catalog.SpecVersion}' has unsupported major version {major}; this library supports major version {AiCatalogParser.SupportedMajorVersion}",
+                    $"unsupported specVersion '{catalog.SpecVersion}'; this library supports '0.9' and '1.0'",
                     "specVersion"));
         }
 

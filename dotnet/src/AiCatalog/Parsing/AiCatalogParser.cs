@@ -21,9 +21,6 @@ public class AiCatalogParseException : AiCatalogException
 /// </summary>
 public static partial class AiCatalogParser
 {
-    /// <summary>The major version of the spec this library supports.</summary>
-    internal const int SupportedMajorVersion = 0;
-
     private static readonly JsonSerializerOptions s_options = new()
     {
         PropertyNameCaseInsensitive = false,

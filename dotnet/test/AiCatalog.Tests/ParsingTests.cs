@@ -93,31 +93,34 @@ public class ParsingTests
     }
 
     [Fact]
-    public void Parse_SpecVersion_HigherMinor_Accepted()
+    public void Parse_SpecVersion_UnsupportedMinor_IsRejectedByValidation()
     {
         var json = """{"specVersion":"0.99","entries":[]}""";
         var catalog = AiCatalogParser.Parse(json);
         var result = AiCatalogValidator.Validate(catalog);
         Assert.Equal("0.99", catalog.SpecVersion);
-        Assert.DoesNotContain(result.Errors, error => error.Path == "specVersion");
+        Assert.Contains(result.Errors, error => error.Path == "specVersion");
     }
 
     [Fact]
-    public void Parse_SpecVersion_V1IsNotAnAliasForV09()
+    public void Parse_SpecVersion_V1_0_IsAcceptedByValidation()
     {
         var json = """{"specVersion":"1.0","entries":[]}""";
         var catalog = AiCatalogParser.Parse(json);
         var result = AiCatalogValidator.Validate(catalog);
-        Assert.Contains(result.Errors, error => error.Path == "specVersion" &&
-            error.Message.Contains("unsupported major version", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(result.Errors, error => error.Path == "specVersion");
     }
 
     [Fact]
-    public void Parse_SpecVersion_LowerMinorWithSupportedMajor_IsAccepted()
+    public void Parse_SpecVersion_OtherRecognizedMajorMinorVersions_AreRejected()
     {
-        var catalog = AiCatalogParser.Parse("""{"specVersion":"0.1","entries":[]}""");
-        var result = AiCatalogValidator.Validate(catalog);
-        Assert.DoesNotContain(result.Errors, error => error.Path == "specVersion");
+        foreach (var specVersion in new[] { "0.1", "1.1", "2.0" })
+        {
+            var catalog = AiCatalogParser.Parse(
+                $$"""{"specVersion":"{{specVersion}}","entries":[]}""");
+            var result = AiCatalogValidator.Validate(catalog);
+            Assert.Contains(result.Errors, error => error.Path == "specVersion");
+        }
     }
 
     [Fact]

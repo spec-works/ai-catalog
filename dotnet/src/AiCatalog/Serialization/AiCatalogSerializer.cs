@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using SpecWorks.AiCatalog.Models;
 
 namespace SpecWorks.AiCatalog.Serialization;
@@ -24,7 +25,7 @@ public static class AiCatalogSerializer
     public static string Serialize(Models.AiCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        return JsonSerializer.Serialize(catalog, s_options);
+        return CreateOutputNode(catalog).ToJsonString(s_options);
     }
 
     /// <summary>
@@ -36,6 +37,14 @@ public static class AiCatalogSerializer
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(stream);
-        JsonSerializer.Serialize(stream, catalog, s_options);
+        JsonSerializer.Serialize(stream, CreateOutputNode(catalog), s_options);
+    }
+
+    private static JsonObject CreateOutputNode(Models.AiCatalog catalog)
+    {
+        var node = JsonSerializer.SerializeToNode(catalog, s_options) as JsonObject
+            ?? throw new JsonException("serialized catalog root was not a JSON object");
+        node["specVersion"] = "1.0";
+        return node;
     }
 }
